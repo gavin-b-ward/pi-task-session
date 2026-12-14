@@ -4,7 +4,7 @@ A local Pi package for interactive Treehouse worktrees in Herdr desktop. No coor
 
 ## Prerequisites
 
-Node.js, Pi, Git, Treehouse, `hc`, and **desktop** `herdr-app` on PATH. The older `herdr` terminal UI is not interchangeable. Run Pi in a local desktop tab at the intended Git repository root. The caller is identified by `HC_TERMINAL_ID`, not by the currently focused space or its saved folder.
+Node.js 24+, Pi, Git, Treehouse, `hc`, and **desktop** `herdr-app` on PATH. The older `herdr` terminal UI is not interchangeable. Run Pi in a local desktop tab at the intended Git repository root. The caller is identified by `HC_TERMINAL_ID`, not by the currently focused space or its saved folder.
 
 ## Install or update globally
 
@@ -17,6 +17,8 @@ pi install "$HOME/.local/share/pi-task-session"
 ```
 
 Only this package's dedicated install directory is overwritten. Pi adds its local package entry while preserving other settings and extensions. The installed copy is independent of a temporary worktree. Repeat these commands to sync reviewed changes, then `/reload` existing Pi sessions (new sessions load it automatically). No npm dependencies or build step are needed.
+
+When upgrading from 0.1.1 or earlier, remove the obsolete installed `src/launcher.js` after copying. The helper now uses TypeScript so Pi refreshes it on `/reload`; the old JavaScript import stayed cached even after the command reloaded.
 
 In `~/.pi/agent/AGENTS.md`, replace only the old `## Worktrees` section with:
 
@@ -58,6 +60,6 @@ npm run check
 pi --offline --no-mcp -ne -e ./src/extension.ts --help
 ```
 
-Tests exercise the exported launcher with simulated external CLI responses, not internal source strings. Pi supplies the extension imports and TypeScript loader. `check` is a JavaScript syntax check, not a TypeScript type check. No remote, publishing destination, or CI service is provisioned by this package.
+Tests exercise the exported launcher with simulated external CLI responses, plus a same-process Pi command reload after a helper upgrade. The reload test runs without a desktop identity, so it cannot acquire a lease; it is skipped explicitly if Pi is unavailable. Pi supplies the extension imports and TypeScript loader. `check` is a syntax check, not a static type check. No remote, publishing destination, or CI service is provisioned by this package.
 
 Keep credentials, authentication files, private tool state, transcripts, generated runtime data and temporary plans out of this repository. This repository is public; review configuration for sensitive content before publishing changes. The npm package remains marked private to prevent accidental npm publication.

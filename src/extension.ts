@@ -1,6 +1,6 @@
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import { Type } from 'typebox';
-import { launchTask } from './launcher.js';
+import { launchTask } from './launcher.ts';
 
 export default function (pi: ExtensionAPI) {
   pi.registerFlag('task-integration-branch', {

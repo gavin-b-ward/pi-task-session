@@ -1,10 +1,10 @@
 {
   "name": "pi-task-session",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "keywords": ["pi-package"],
-  "scripts": { "test": "node --test", "check": "node --check src/launcher.js" },
+  "scripts": { "test": "node --test", "check": "node --check src/launcher.ts" },
   "peerDependencies": { "@earendil-works/pi-coding-agent": "*", "typebox": "*" },
   "pi": { "extensions": ["./src/extension.ts"] }
 }
