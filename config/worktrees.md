@@ -2,7 +2,7 @@
 
 ## Small tasks
 
-For a new feature or fix, verify the intended repository root and base branch. In Herdr desktop, use `task_session` (or `/task`) to reserve a Treehouse worktree on a feature branch and open a Pi tab. Leave the base checkout untouched. Preserve focus unless the user requests otherwise.
+For a new feature or fix in Herdr desktop, use `task_session` with the task description (or `/task fix login`). The launcher derives the tab name and a unique branch; Treehouse selects its configured/inferred base. Leave Git details unspecified unless the user requests an override or ticket context supplies an integration branch. Verify the intended repository, not a manually chosen default branch. Leave the base checkout untouched and preserve focus unless requested otherwise.
 
 An already assigned worktree is the implementation location: work there, rather than recursively creating worktrees. Launch a separate task only when explicitly requested. Newly opened task sessions carry context and wait for the user's prompt; opening a tab is not permission to start implementation.
 
@@ -14,7 +14,7 @@ Outside Herdr desktop, stop before acquiring a Treehouse lease. The existing `gi
 
 Use Matt Pocock's upstream `grill-with-docs` → `to-tickets` → `implement-spec` workflow (including `to-spec` when needed). Some prompts call ticket creation “to-issues”; the installed skill is `to-tickets`. Read those skills before using them; keep per-repository tracker and triage configuration in that repository.
 
-Preserve `implement-spec`'s integration branch, blocking ticket graph, ready frontier, implementer branches/worktrees and merger/review behavior. For an interactive ticket session, pass the integration branch as `base`, a distinct ticket branch as `branch`, and the spec/ticket pointers and acceptance context to `task_session`. This launcher supplies an interactive session, not unattended subagent orchestration. Use upstream background orchestration when requested; do not silently substitute a different process. Never reset an already leased checkout to repair a wrong base: stop and recover explicitly.
+Preserve `implement-spec`'s integration branch, blocking ticket graph, ready frontier, implementer branches/worktrees and merger/review behavior. For an interactive ticket session, supply `integrationBranch` from the spec/ticket context, plus the task description, pointers and acceptance context to `task_session`. The launcher generates a distinct ticket branch and carries the integration context into child sessions, so subsequent `/task` calls inherit it. Determine missing integration context from the workflow before launching a ticket; ask only if it is genuinely ambiguous. A bare issue pointer does not identify an integration branch. Explicit `base` overrides take precedence. This launcher supplies an interactive session, not unattended subagent orchestration. Use upstream background orchestration when requested; do not silently substitute a different process. Never reset an already leased checkout to repair a wrong base: stop and recover explicitly.
 
 If a manually invoked skill is absent from Pi's advertised skill list, read its installed `SKILL.md` under `~/.agents/skills/mattpocock/engineering/<name>/` directly. Keep upstream files unchanged.
 

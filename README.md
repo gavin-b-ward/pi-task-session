@@ -30,15 +30,23 @@ Preserve every other section. Remove any obsolete project-specific workflow head
 
 ## Use
 
-`/task Fix login` asks for the intended base, new branch and optional context. Escape cancels before acquisition. For explicit fields:
-
 ```text
-/task {"name":"Fix login","base":"main","branch":"fix/login","issue":"#42","spec":"https://example.invalid/spec","acceptance":"Preserve existing sessions"}
+/task fix login
 ```
 
-The agent-callable `task_session` tool accepts the same object. Required: `name`, `base`, `branch`. Optional: `issue`, `spec`, `acceptance`, `focus` (default false), `noFetch` (default false; true for intentionally offline/local repositories). Base selection is explicit, never inferred by the launcher. Relative context pointers refer to the emitted `sourceRepository`; absolute paths or URLs are preferable.
+No setup questions: the description becomes the tab/session name and is carried into the idle session. A unique `task/<slug>-<uuid>` branch is generated automatically. Bare `/task` also works, with the name “New task”. Opening the session still does not start implementation.
 
-Successful output includes the worktree `path`, `lease_id`, terminal/tab IDs, and `space`. Readiness requires a live, idle Pi whose foreground directory matches the lease. If this checkout is already leased on the requested branch, output has `reused: true`; implement there without another tab or lease. A different branch request intentionally launches a separate task.
+The agent-callable equivalent is `task_session({"task":"fix login"})`. All fields are optional. Override details only when needed:
+
+```text
+/task {"task":"fix login","base":"develop","name":"Login fix","branch":"fix/login","issue":"#42","acceptance":"Preserve existing sessions"}
+```
+
+Base selection, in order: explicit `base`, known `integrationBranch` from ticket context, then Treehouse's own configured/inferred default (the launcher omits `--base`). For ticket work, the orchestrator supplies `integrationBranch` from the spec/ticket context; child sessions inherit it through Pi's `--task-integration-branch` flag. A standalone issue number is only a pointer, not a branch mapping: the launcher does not fetch tickets or guess an integration branch from branch names.
+
+Other optional fields: `spec`, `focus` (default false), `noFetch` (default false; true for intentionally offline/local repositories). Relative context pointers refer to the emitted `sourceRepository`; absolute paths or URLs are preferable. Invalid explicit overrides fail visibly rather than silently choosing another base.
+
+Successful output includes the worktree `path`, `lease_id`, terminal/tab IDs, and `space`. Readiness requires a live, idle Pi whose foreground directory matches the lease. If this checkout is already leased on an explicitly requested branch, output has `reused: true`; implement there without another tab or lease. A different branch request intentionally launches a separate task.
 
 Failure output has `ok: false` and an error; after an attempted allocation it also includes recovery advice and any lease, allocation output and tab evidence obtained. A timeout or malformed reply can still mean an allocation exists. **Inspect before retrying.** The launcher has no return/reset/delete operation or shutdown cleanup hook. See [the workflow](config/worktrees.md) for retention and recovery, and [tool setup](docs/tools.md) for the safe configuration inventory.
 

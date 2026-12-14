@@ -30,6 +30,68 @@ function desktop({ fail, live = true, spaces, lease, terminalCwd = '/pool/2/app'
   return { run, calls, get tab() { return tab; } };
 }
 
+test('a task description alone derives a unique branch and lets Treehouse choose its configured base', async () => {
+  const cli = desktop({ lease: { path: '/pool/2/app', lease_id: 'lease2', base_branch: 'develop' } });
+  const result = await launchTask({ task: 'fix login' }, context, cli.run);
+  assert.equal(result.ok, true);
+  assert.equal(cli.tab.name, 'fix login');
+  const acquire = cli.calls.find(c => c.command === 'treehouse' && c.args[0] === 'get');
+  assert.equal(acquire.args.includes('--base'), false);
+  const branch = acquire.args[acquire.args.indexOf('-b') + 1];
+  assert.match(branch, /^task\/fix-login-[a-f0-9-]+$/);
+  const handoff = JSON.parse(cli.tab.argv[4].split('\n\n').at(-1));
+  assert.equal(handoff.task, 'fix login');
+  assert.equal(handoff.base, 'develop');
+  assert.equal(handoff.branch, branch);
+  const another = desktop();
+  await launchTask({ task: 'fix login' }, context, another.run);
+  const otherAcquire = another.calls.find(c => c.command === 'treehouse' && c.args[0] === 'get');
+  assert.notEqual(otherAcquire.args[otherAcquire.args.indexOf('-b') + 1], branch);
+});
+
+test('ticket context selects and propagates the integration branch without a base choice', async () => {
+  const cli = desktop({ lease: { path: '/pool/2/app', lease_id: 'lease2', base_branch: 'integration/login' } });
+  const result = await launchTask({ task: 'Handle ticket #42', issue: '#42' }, { ...context, integrationBranch: 'integration/login' }, cli.run);
+  assert.equal(result.ok, true);
+  const acquire = cli.calls.find(c => c.command === 'treehouse' && c.args[0] === 'get');
+  assert.equal(acquire.args[acquire.args.indexOf('--base') + 1], 'integration/login');
+  assert.deepEqual(cli.tab.argv.slice(-2), ['--task-integration-branch', 'integration/login']);
+  const handoff = JSON.parse(cli.tab.argv[4].split('\n\n').at(-1));
+  assert.equal(handoff.integrationBranch, 'integration/login');
+});
+
+test('an explicit base overrides inherited ticket context', async () => {
+  const cli = desktop();
+  const result = await launchTask(request, { ...context, integrationBranch: 'integration/login' }, cli.run);
+  assert.equal(result.ok, true);
+  const acquire = cli.calls.find(c => c.command === 'treehouse' && c.args[0] === 'get');
+  assert.equal(acquire.args[acquire.args.indexOf('--base') + 1], 'main');
+});
+
+test('ticket context can be supplied by the orchestrator without asking the user', async () => {
+  const cli = desktop({ lease: { path: '/pool/2/app', lease_id: 'lease2', base_branch: 'integration/login' } });
+  const result = await launchTask({ task: 'Handle ticket #42', integrationBranch: 'integration/login' }, context, cli.run);
+  assert.equal(result.ok, true);
+  const acquire = cli.calls.find(c => c.command === 'treehouse' && c.args[0] === 'get');
+  assert.equal(acquire.args[acquire.args.indexOf('--base') + 1], 'integration/login');
+});
+
+test('multiline task context produces a useful name without losing the description', async () => {
+  const cli = desktop();
+  const task = '\n  fix login\nKeep existing sessions';
+  const result = await launchTask({ task }, context, cli.run);
+  assert.equal(result.ok, true);
+  assert.equal(cli.tab.name, 'fix login');
+  assert.equal(JSON.parse(cli.tab.argv[4].split('\n\n').at(-1)).task, task);
+});
+
+test('a bare task launch needs no naming input', async () => {
+  const cli = desktop();
+  const result = await launchTask({}, context, cli.run);
+  assert.equal(result.ok, true);
+  assert.equal(cli.tab.name, 'New task');
+});
+
 for (const invalid of [{ ...request, branch: '' }, { ...request, base: '-f' }, { ...request, focus: 'false' }, { ...request, name: ' ' }]) {
   test(`invalid request ${JSON.stringify(invalid)} has no external side effects`, async () => {
     const cli = desktop();
