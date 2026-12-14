@@ -1,6 +1,6 @@
 # Pi task sessions
 
-A private, local Pi package for interactive Treehouse worktrees in Herdr desktop. No coordinator is required. Opening a task supplies context but sends no first message or implementation request.
+A local Pi package for interactive Treehouse worktrees in Herdr desktop. No coordinator is required. Opening a task supplies context but sends no first message or implementation request.
 
 ## Prerequisites
 
@@ -52,4 +52,4 @@ pi --offline --no-mcp -ne -e ./src/extension.ts --help
 
 Tests exercise the exported launcher with simulated external CLI responses, not internal source strings. Pi supplies the extension imports and TypeScript loader. `check` is a JavaScript syntax check, not a TypeScript type check. No remote, publishing destination, or CI service is provisioned by this package.
 
-Keep credentials, authentication files, private tool state, transcripts, generated runtime data and temporary plans out of this repository. This package is intentionally private; creating a remote or publishing configuration requires separate approval.
+Keep credentials, authentication files, private tool state, transcripts, generated runtime data and temporary plans out of this repository. This repository is public; review configuration for sensitive content before publishing changes. The npm package remains marked private to prevent accidental npm publication.

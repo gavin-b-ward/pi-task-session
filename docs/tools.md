@@ -18,6 +18,6 @@ Matt Pocock's skills are installed under `~/.agents/skills/mattpocock/`. The man
 
 ## Safety boundaries
 
-Never copy `auth.json`, token-bearing settings, vault data, SSH material, session histories, core registries, or lease state into this repository. Restore authentication interactively through each tool. Review diffs before committing configuration. No GitHub remote is configured and installation never creates one.
+Never copy `auth.json`, token-bearing settings, vault data, SSH material, session histories, core registries, or lease state into this repository. Restore authentication interactively through each tool. Review diffs before committing configuration. The source repository is public on GitHub; installation never creates or changes Git remotes.
 
 A complete validation pipeline requires separate `no-mistakes` repository setup and a usable configured pipeline agent. Push, PR and CI evidence additionally require an approved remote/forge and CI configuration. Missing infrastructure is a blocker to report, not permission to publish or skip checks silently.
