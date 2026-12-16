@@ -1,0 +1,10 @@
+{
+  "packages": [
+    "npm:@pandi-coding-agent/worktree",
+    "npm:pi-web-access",
+    "npm:pi-show-diffs",
+    "npm:pi-copilot-auto",
+    "npm:@postman/postman-plugin",
+    "npm:@narumitw/pi-codex-compact"
+  ]
+}
